@@ -1,0 +1,37 @@
+Order Date,Region,Category,Product,Units Sold,Revenue,Profit
+2026-01-05,North,Electronics,Laptop Pro,12,14400,3200
+2026-01-12,South,Electronics,Wireless Earbuds,45,4500,1350
+2026-01-18,East,Furniture,Ergonomic Chair,18,5400,1620
+2026-01-24,West,Apparel,Winter Jacket,30,3600,1080
+2026-02-03,North,Home & Kitchen,Coffee Maker,25,2500,750
+2026-02-11,South,Furniture,Standing Desk,10,5000,1400
+2026-02-17,East,Electronics,Smart Watch,22,5500,1650
+2026-02-25,West,Home & Kitchen,Air Fryer,35,4200,1260
+2026-03-04,North,Apparel,Running Shoes,40,4800,1440
+2026-03-10,South,Electronics,Laptop Pro,8,9600,2100
+2026-03-16,East,Home & Kitchen,Blender,28,2240,670
+2026-03-22,West,Furniture,Office Lamp,50,2000,600
+2026-04-02,North,Electronics,Smart Watch,19,4750,1425
+2026-04-09,South,Apparel,Denim Jeans,36,2880,864
+2026-04-15,East,Electronics,Wireless Earbuds,52,5200,1560
+2026-04-21,West,Furniture,Ergonomic Chair,14,4200,1260
+2026-05-06,North,Furniture,Standing Desk,15,7500,2100
+2026-05-14,South,Home & Kitchen,Coffee Maker,32,3200,960
+2026-05-20,East,Apparel,Running Shoes,33,3960,1188
+2026-05-28,West,Electronics,Laptop Pro,11,13200,2900
+2026-06-03,North,Home & Kitchen,Air Fryer,29,3480,1044
+2026-06-11,South,Furniture,Office Lamp,44,1760,528
+2026-06-19,East,Electronics,Laptop Pro,9,10800,2400
+2026-06-27,West,Apparel,Denim Jeans,42,3360,1008
+2026-07-05,North,Electronics,Wireless Earbuds,60,6000,1800
+2026-07-13,South,Home & Kitchen,Blender,34,2720,816
+2026-07-21,East,Furniture,Standing Desk,12,6000,1680
+2026-07-29,West,Electronics,Smart Watch,26,6500,1950
+2026-08-04,North,Apparel,Winter Jacket,22,2640,792
+2026-08-12,South,Electronics,Smart Watch,20,5000,1500
+2026-08-18,East,Apparel,Winter Jacket,27,3240,972
+2026-08-26,West,Home & Kitchen,Coffee Maker,38,3800,1140
+2026-09-02,North,Furniture,Ergonomic Chair,21,6300,1890
+2026-09-10,South,Apparel,Running Shoes,45,5400,1620
+2026-09-19,East,Home & Kitchen,Air Fryer,31,3720,1116
+2026-09-25,West,Electronics,Wireless Earbuds,48,4800,1440

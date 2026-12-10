@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PivotPro – Interactive Sales Analysis System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div>
+                <h1>PivotPro</h1>
+                <p class="subtitle">Interactive Sales Analysis System &middot; Group G</p>
+            </div>
+            <div class="dataset-badge">
+                Active Dataset: <strong>{{ data_name }}</strong>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Upload & Sample Data Bar -->
+        <section class="card upload-bar">
+            <form action="{{ url_for('index') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+                <input type="hidden" name="action" value="upload">
+                <label for="file-upload" class="upload-label">Upload Sales Data (.csv or .xlsx):</label>
+                <input type="file" id="file-upload" name="file" accept=".csv,.xlsx,.xls" required>
+                <button type="submit" class="btn btn-primary">Upload &amp; Analyze</button>
+            </form>
+            <form action="{{ url_for('index') }}" method="POST">
+                <input type="hidden" name="action" value="load_sample">
+                <button type="submit" class="btn btn-secondary">Load Sample Retail Data</button>
+            </form>
+        </section>
+
+        <!-- Pivot Controls -->
+        <section class="card">
+            <h2 class="section-title">PivotTable &amp; Chart Controls</h2>
+            <form action="{{ url_for('index') }}" method="GET" class="controls-grid">
+                <div class="control-group">
+                    <label for="row_dim">Row Dimension</label>
+                    <select name="row_dim" id="row_dim">
+                        {% for col in categorical_cols %}
+                            <option value="{{ col }}" {% if col == row_dim %}selected{% endif %}>{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="col_dim">Column Dimension (Cross-Tab)</label>
+                    <select name="col_dim" id="col_dim">
+                        <option value="None" {% if col_dim == 'None' %}selected{% endif %}>None</option>
+                        {% for col in categorical_cols %}
+                            <option value="{{ col }}" {% if col == col_dim %}selected{% endif %}>{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="metric">Value Metric</label>
+                    <select name="metric" id="metric">
+                        {% for col in numeric_cols %}
+                            <option value="{{ col }}" {% if col == metric %}selected{% endif %}>{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="agg_func">Aggregation</label>
+                    <select name="agg_func" id="agg_func">
+                        <option value="sum" {% if agg_func == 'sum' %}selected{% endif %}>Sum</option>
+                        <option value="mean" {% if agg_func == 'mean' %}selected{% endif %}>Average (Mean)</option>
+                        <option value="count" {% if agg_func == 'count' %}selected{% endif %}>Count</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="filter_col">Filter Field</label>
+                    <select name="filter_col" id="filter_col" onchange="this.form.submit()">
+                        <option value="None" {% if filter_col == 'None' %}selected{% endif %}>None</option>
+                        {% for col in categorical_cols %}
+                            <option value="{{ col }}" {% if col == filter_col %}selected{% endif %}>{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="filter_val">Filter Value</label>
+                    <select name="filter_val" id="filter_val" {% if filter_col == 'None' %}disabled{% endif %}>
+                        {% for val in filter_options %}
+                            <option value="{{ val }}" {% if val == filter_val %}selected{% endif %}>{{ val }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="chart_type">PivotChart Type</label>
+                    <select name="chart_type" id="chart_type">
+                        <option value="bar" {% if chart_type == 'bar' %}selected{% endif %}>Bar Chart</option>
+                        <option value="pie" {% if chart_type == 'pie' %}selected{% endif %}>Doughnut / Pie Chart</option>
+                        <option value="line" {% if chart_type == 'line' %}selected{% endif %}>Line Chart</option>
+                    </select>
+                </div>
+
+                <div class="control-actions">
+                    <button type="submit" class="btn btn-primary">Generate Pivot</button>
+                    <a class="btn btn-outline"
+                       href="{{ url_for('download_pivot', row_dim=row_dim, col_dim=col_dim, metric=metric, agg_func=agg_func, filter_col=filter_col, filter_val=filter_val) }}">
+                        Export CSV
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <!-- KPI Summary Cards -->
+        <section class="kpi-grid">
+            {% for kpi in kpis %}
+                <div class="card kpi-card">
+                    <span class="kpi-label">{{ kpi.label }}</span>
+                    <span class="kpi-value">{{ kpi.value }}</span>
+                </div>
+            {% endfor %}
+        </section>
+
+        <!-- Chart + AI Insights Split -->
+        <section class="split-grid">
+            <div class="card chart-card">
+                <h2 class="section-title">PivotChart: {{ metric }} by {{ row_dim }}</h2>
+                <div class="chart-wrapper">
+                    <canvas id="pivotChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card insights-card">
+                <h2 class="section-title">AI Business Insights</h2>
+                <ul class="insights-list">
+                    {% for item in insights %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+        <!-- PivotTable Output -->
+        <section class="card">
+            <h2 class="section-title">PivotTable Summary ({{ agg_func|upper }} of {{ metric }})</h2>
+            {% if table_rows %}
+                <div class="table-responsive">
+                    <table class="pivot-table">
+                        <thead>
+                            <tr>
+                                <th>{{ row_dim }}</th>
+                                {% for col in table_columns %}
+                                    <th class="num">{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in table_rows %}
+                                <tr class="{% if row.is_total %}total-row{% endif %}">
+                                    <td>{{ row.label }}</td>
+                                    {% for val in row.cells %}
+                                        <td class="num">{{ val }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">No records match the current filter.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        const chartData = {{ chart_data | tojson }};
+        const chartType = "{{ chart_type }}";
+        const ctx = document.getElementById("pivotChart").getContext("2d");
+
+        if (chartData.labels.length > 0) {
+            new Chart(ctx, {
+                type: chartType === "pie" ? "doughnut" : chartType,
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: chartType === "pie" ? "right" : "top"
+                        }
+                    },
+                    scales: chartType === "pie" ? {} : {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
